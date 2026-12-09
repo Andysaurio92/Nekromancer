@@ -1,0 +1,6 @@
+{
+  "name": "NEKROMANCER: Rise of the Feline God",
+  "description": "Action-RPG y shooter retro en perspectiva pseudo-3D. Encarna a Tártaro, dios del inframundo en cuerpo de gato, y destruye la tiranía simia del Emperador Wukong.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

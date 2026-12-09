@@ -1,0 +1,180 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isSignedIn()
+        && request.auth.token.email == 'ngandres92@gmail.com'
+        && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidUsername(name) {
+      return name is string && name.size() >= 3 && name.size() <= 24 && name.matches('^[a-zA-Z0-9_]+$');
+    }
+
+    function isValidHexColor(val) {
+      return val is string && val.size() >= 4 && val.size() <= 16 && val.matches('^#[0-9a-fA-F]{3,8}$');
+    }
+
+    function isValidAppearance(app) {
+      return app is map
+        && app.keys().hasAll(['breed', 'furColor', 'furSecondaryColor', 'eyeColor', 'accessory'])
+        && app.keys().hasOnly(['breed', 'furColor', 'furSecondaryColor', 'eyeColor', 'accessory'])
+        && app.breed in ['bombay', 'maine_coon', 'siamese', 'sphynx', 'persian']
+        && isValidHexColor(app.furColor)
+        && isValidHexColor(app.furSecondaryColor)
+        && isValidHexColor(app.eyeColor)
+        && app.accessory in ['none', 'cloak', 'crown', 'visor', 'scarf', 'horns', 'halo'];
+    }
+
+    function isValidStats(st) {
+      return st is map
+        && st.keys().hasAll([
+          'level', 'currentExp', 'expToNext', 'maxHp', 'hp', 'stamina',
+          'gold', 'souls', 'equippedWeapon', 'weaponUpgrades', 'ownedWeapons',
+          'equippedArmor', 'ownedArmors', 'potions', 'skill1', 'skill2',
+          'highestWorld', 'highestLevel', 'completedLevels',
+          'heroicModeUnlocked', 'isHeroicMode'
+        ])
+        && st.keys().hasOnly([
+          'level', 'currentExp', 'expToNext', 'maxHp', 'hp', 'stamina',
+          'gold', 'souls', 'equippedWeapon', 'weaponUpgrades', 'weaponEnchantments', 'ownedWeapons',
+          'equippedArmor', 'ownedArmors', 'potions', 'skill1', 'skill2',
+          'activeSkillCooldowns', 'activeBuffs', 'statusEffects',
+          'highestWorld', 'highestLevel', 'completedLevels',
+          'heroicModeUnlocked', 'isHeroicMode', 'hasCustomized', 'appearance'
+        ])
+        && st.level is number && st.level >= 1 && st.level <= 100
+        && st.currentExp is number && st.currentExp >= 0
+        && st.expToNext is number && st.expToNext >= 1
+        && st.maxHp is number && st.maxHp >= 1 && st.maxHp <= 100000
+        && st.hp is number && st.hp >= 0 && st.hp <= 100000
+        && st.stamina is number && st.stamina >= 0 && st.stamina <= 1000
+        && st.gold is number && st.gold >= 0 && st.gold <= 100000000
+        && st.souls is number && st.souls >= 0 && st.souls <= 100000000
+        && st.equippedWeapon is string && st.equippedWeapon.size() >= 1 && st.equippedWeapon.size() <= 64
+        && st.weaponUpgrades is map && st.weaponUpgrades.size() <= 20
+        && (!('weaponEnchantments' in st) || (st.weaponEnchantments is map && st.weaponEnchantments.size() <= 20))
+        && st.ownedWeapons is list && st.ownedWeapons.size() >= 1 && st.ownedWeapons.size() <= 20 && st.ownedWeapons[0] is string
+        && st.equippedArmor is string && st.equippedArmor.size() >= 1 && st.equippedArmor.size() <= 64
+        && st.ownedArmors is list && st.ownedArmors.size() >= 1 && st.ownedArmors.size() <= 20 && st.ownedArmors[0] is string
+        && st.potions is map && st.potions.size() <= 10
+        && st.skill1 is string && st.skill1.size() >= 1 && st.skill1.size() <= 32
+        && st.skill2 is string && st.skill2.size() >= 1 && st.skill2.size() <= 32
+        && st.highestWorld is number && st.highestWorld >= 1 && st.highestWorld <= 5
+        && st.highestLevel is number && st.highestLevel >= 1 && st.highestLevel <= 50
+        && st.completedLevels is map && st.completedLevels.size() <= 55
+        && st.heroicModeUnlocked is bool
+        && st.isHeroicMode is bool;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'username', 'hasCustomized', 'appearance', 'stats', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'username', 'hasCustomized', 'appearance', 'stats', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid == userId && (data.uid == request.auth.uid || isAdmin())
+        && isValidUsername(data.username)
+        && data.hasCustomized is bool
+        && isValidAppearance(data.appearance)
+        && isValidStats(data.stats)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPrivateInfo(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'updatedAt'])
+        && data.uid is string && data.uid == userId && data.uid == request.auth.uid
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 120
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUsernameClaim(data, usernameKey) {
+      return data.keys().hasAll(['uid', 'username', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'username', 'createdAt'])
+        && data.uid is string && data.uid == request.auth.uid
+        && isValidUsername(data.username)
+        && data.username.lower() == usernameKey
+        && data.createdAt is timestamp;
+    }
+
+    // 1. User Game Profile & Save State (Zero PII)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && (isOwner(userId) || isAdmin())
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          isAdmin()
+          || incoming().diff(existing()).affectedKeys().hasOnly(['stats', 'appearance', 'hasCustomized', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['username', 'updatedAt'])
+        );
+      allow delete: if false;
+
+      // 2. Isolated Private PII Document (email)
+      match /private/{docId} {
+        allow get: if isValidId(userId) && docId == 'info' && isOwner(userId);
+        allow list: if false;
+        allow create: if isValidId(userId)
+          && docId == 'info'
+          && isOwner(userId)
+          && isValidUserPrivateInfo(incoming(), userId)
+          && incoming().updatedAt == request.time;
+        allow update: if isValidId(userId)
+          && docId == 'info'
+          && isOwner(userId)
+          && isValidUserPrivateInfo(incoming(), userId)
+          && incoming().uid == existing().uid
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'updatedAt']);
+        allow delete: if false;
+      }
+    }
+
+    // 3. Unique Username Reservation Index (Zero PII)
+    match /usernames/{usernameKey} {
+      allow get: if isSignedIn() && isValidId(usernameKey);
+      allow list: if false;
+      allow create: if isSignedIn()
+        && isValidId(usernameKey)
+        && isValidUsernameClaim(incoming(), usernameKey)
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isSignedIn()
+        && isValidId(usernameKey)
+        && (existing().uid == request.auth.uid || isAdmin());
+    }
+  }
+}

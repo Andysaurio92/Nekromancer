@@ -1,0 +1,204 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  body {
+    background-color: #050508;
+    color: #e2e8f0;
+    font-family: 'Outfit', sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+    overflow: hidden;
+  }
+}
+
+.font-cinzel {
+  font-family: 'Cinzel', serif;
+}
+
+.font-arcade {
+  font-family: 'VT323', monospace;
+}
+
+/* Custom animations */
+
+@keyframes levelupBannerAnim {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 16px) scale(0.85);
+  }
+  12% {
+    opacity: 1;
+    transform: translate(-50%, 0px) scale(1.06);
+  }
+  20% {
+    transform: translate(-50%, 0px) scale(1);
+  }
+  80% {
+    opacity: 1;
+    transform: translate(-50%, -6px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -22px) scale(0.96);
+  }
+}
+
+@keyframes levelupEdgeFlash {
+  0% {
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes levelupShimmer {
+  0% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+  }
+}
+
+.animate-levelup-banner {
+  animation: levelupBannerAnim 2.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-levelup-flash {
+  animation: levelupEdgeFlash 1.1s ease-out forwards;
+}
+
+.animate-levelup-shimmer {
+  animation: levelupShimmer 1.1s ease-out forwards;
+}
+
+@keyframes studioEmblemIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.76) rotate(-18deg);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(1.04) rotate(2deg);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes studioWordmarkIn {
+  0% {
+    opacity: 0;
+    letter-spacing: 0.55em;
+    transform: translateY(10px);
+  }
+  100% {
+    opacity: 1;
+    letter-spacing: 0.34em;
+    transform: translateY(0);
+  }
+}
+
+@keyframes studioLightSweep {
+  0% {
+    opacity: 0;
+    transform: translateX(-140%) skewX(-24deg);
+  }
+  30% {
+    opacity: 0.7;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(220%) skewX(-24deg);
+  }
+}
+
+@keyframes sceneRevealIn {
+  0% {
+    opacity: 0;
+    transform: scale(1.025);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes portalSpinCW {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes portalSpinCCW {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes transitionSlashSweep {
+  0% {
+    opacity: 0;
+    transform: translateX(-110%) skewX(-20deg);
+  }
+  45% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(140%) skewX(-20deg);
+  }
+}
+
+.animate-studio-emblem {
+  animation: studioEmblemIn 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-studio-wordmark {
+  animation: studioWordmarkIn 1.15s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both;
+}
+
+.animate-studio-sweep {
+  animation: studioLightSweep 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.35s both;
+}
+
+.animate-scene-reveal {
+  animation: sceneRevealIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-portal-spin {
+  animation: portalSpinCW 3.4s linear infinite;
+}
+
+.animate-portal-spin-rev {
+  animation: portalSpinCCW 2.6s linear infinite;
+}
+
+.animate-transition-slash {
+  animation: transitionSlashSweep 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-studio-emblem,
+  .animate-studio-wordmark,
+  .animate-studio-sweep,
+  .animate-scene-reveal,
+  .animate-portal-spin,
+  .animate-portal-spin-rev,
+  .animate-transition-slash {
+    animation: none !important;
+  }
+}
+

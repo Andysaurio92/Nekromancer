@@ -1,0 +1,157 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Player progression, level, inventory, and 3D cat customization saved per authenticated user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "username": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 24,
+          "pattern": "^[a-zA-Z0-9_]+$"
+        },
+        "hasCustomized": {
+          "type": "boolean"
+        },
+        "appearance": {
+          "type": "object",
+          "properties": {
+            "breed": {
+              "type": "string",
+              "enum": ["bombay", "maine_coon", "siamese", "sphynx", "persian"]
+            },
+            "furColor": {
+              "type": "string",
+              "minLength": 4,
+              "maxLength": 16
+            },
+            "furSecondaryColor": {
+              "type": "string",
+              "minLength": 4,
+              "maxLength": 16
+            },
+            "eyeColor": {
+              "type": "string",
+              "minLength": 4,
+              "maxLength": 16
+            },
+            "accessory": {
+              "type": "string",
+              "enum": ["none", "cloak", "crown", "visor", "scarf", "horns", "halo"]
+            }
+          }
+        },
+        "stats": {
+          "type": "object",
+          "properties": {
+            "level": { "type": "number" },
+            "currentExp": { "type": "number" },
+            "expToNext": { "type": "number" },
+            "maxHp": { "type": "number" },
+            "hp": { "type": "number" },
+            "stamina": { "type": "number" },
+            "gold": { "type": "number" },
+            "souls": { "type": "number" },
+            "equippedWeapon": { "type": "string", "maxLength": 64 },
+            "weaponUpgrades": { "type": "object" },
+            "weaponEnchantments": { "type": "object" },
+            "ownedWeapons": { "type": "array" },
+            "equippedArmor": { "type": "string", "maxLength": 64 },
+            "ownedArmors": { "type": "array" },
+            "potions": { "type": "object" },
+            "skill1": { "type": "string", "maxLength": 32 },
+            "skill2": { "type": "string", "maxLength": 32 },
+            "activeSkillCooldowns": { "type": "object" },
+            "activeBuffs": { "type": "object" },
+            "statusEffects": { "type": "object" },
+            "highestWorld": { "type": "number" },
+            "highestLevel": { "type": "number" },
+            "completedLevels": { "type": "object" },
+            "heroicModeUnlocked": { "type": "boolean" },
+            "isHeroicMode": { "type": "boolean" },
+            "hasCustomized": { "type": "boolean" },
+            "appearance": { "type": "object" }
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "username", "hasCustomized", "appearance", "stats", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII document storing user email strictly accessible only by the account owner.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 120
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "updatedAt"]
+    },
+    "UsernameClaim": {
+      "title": "UsernameClaim",
+      "description": "Unique lowercase username reservation index containing no PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "username": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 24,
+          "pattern": "^[a-zA-Z0-9_]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "username", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner-only progression, stats, and 3D cat customization."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Owner-only isolated PII document containing account email."
+    },
+    "/usernames/{usernameKey}": {
+      "schema": { "$ref": "#/entities/UsernameClaim" },
+      "description": "Unique username reservation documents mapped by lowercase username."
+    }
+  }
+}
